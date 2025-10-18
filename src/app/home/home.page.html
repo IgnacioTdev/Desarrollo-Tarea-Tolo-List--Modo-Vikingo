@@ -1,20 +1,182 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
+  <ion-toolbar color="dark" class="viking-header">
+    <!-- El color 'dark' será redefinido en SCSS para ser más parecido a hierro/madera oscura -->
+    <ion-title class="ion-text-start viking-title">
+      <ion-icon name="hammer-outline" class="viking-icon"></ion-icon> Organizador de Tareas (Jötunheimr)
+    </ion-title>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="viking-content">
+  <div id="container" class="ion-padding">
+    
+    <!-- TARJETA DE FORMA | Estilo de pergamino/madera tallada -->
+    <ion-card class="viking-card ion-padding">
+      <ion-card-header>
+        <ion-card-title class="viking-card-title">
+          {{ isEditing ? 'Forjar runa (Editar Tarea)' : 'Nueva Tarea (Escribir Runa)' }}
+        </ion-card-title>
+        <ion-card-subtitle class="viking-subtitle">
+          Inscribe tu próxima misión en esta tabla.
+        </ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        
+        <!-- Título de la tarea -->
+        <ion-item lines="full" class="viking-input-item">
+          <ion-label position="floating" class="viking-label">Título de la tarea (*)</ion-label>
+          <ion-input placeholder="Ej: Saqueo de Lindisfarne" [(ngModel)]="task.title" required></ion-input>
+        </ion-item>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+        <!-- Descripción -->
+        <ion-item lines="full" class="viking-input-item">
+          <ion-label position="floating" class="viking-label">Descripción (Detalles de la Misión)</ion-label>
+          <!-- Ajustado: Reducido a rows="6" para un espacio inicial más estético. -->
+          <ion-textarea placeholder="Detalles de la misión..." autoGrow="true" rows="6" [(ngModel)]="task.description"></ion-textarea>
+        </ion-item>
+        
+        <!-- Categoría (ion-select) -->
+        <ion-item lines="full" class="viking-input-item">
+          <ion-label position="floating" class="viking-label">Tipo de Batalla</ion-label>
+          <ion-select [(ngModel)]="task.category" interface="popover" placeholder="Elige un clan">
+            <ion-select-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Prioridad (ion-select) -->
+        <!-- AJUSTE: Cambiado 'lines="none"' a 'lines="full"' para consistencia visual con otros inputs. -->
+        <ion-item lines="full" class="viking-input-item ion-margin-bottom">
+          <ion-label position="floating" class="viking-label">Furia del Sur (Prioridad)</ion-label>
+          <ion-select [(ngModel)]="task.priority" interface="popover" placeholder="Seleccione">
+            <ion-select-option value="baja">Brisa Tranquila (Baja)</ion-select-option>
+            <ion-select-option value="media">Hacha Afilada (Media)</ion-select-option>
+            <ion-select-option value="alta">Ira de Odín (Alta)</ion-select-option>
+          </ion-select>
+        </ion-item>
+      
+        <!-- Botones de Acción -->
+        <div class="ion-padding-vertical">
+          <ion-button 
+            expand="full" 
+            (click)="saveTask()" 
+            [color]="isEditing ? 'warning' : 'success'"
+            [disabled]="!task.title" 
+            class="viking-button"
+          >
+            <ion-icon slot="start" [name]="isEditing ? 'create-outline' : 'add-circle-outline'"></ion-icon>
+            {{ isEditing ? 'Actualizar Runa' : 'Inscribir Nueva Runa' }}
+          </ion-button>
+          
+          <ion-button *ngIf="isEditing" expand="full" fill="clear" color="medium" (click)="resetForm()" class="viking-button-clear">
+            <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+            Rendirse (Cancelar Edición)
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    
+    <!-- SEPARADOR Y BOTÓN DE RECARGA -->
+    <ion-item-divider class="viking-divider ion-margin-top" color="dark">
+      <ion-label>Misiones Pendientes ({{ tasks.length }})</ion-label>
+      <ion-button 
+        slot="end" 
+        fill="clear" 
+        color="light" 
+        (click)="filterCategory = ''; filterPriority = ''; loadTasks()"
+      >
+        <ion-icon name="sync-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item-divider>
+
+    <!-- Sección de Filtros -->
+    <ion-grid class="filter-grid ion-padding-horizontal">
+      <ion-row>
+        <ion-col size="6">
+          <ion-item lines="none" class="viking-filter-item">
+            <ion-label position="stacked" class="viking-label-filter">Filtrar Batalla</ion-label>
+            <ion-select [(ngModel)]="filterCategory" (ionChange)="filterPriority = ''; loadTasks()" placeholder="Todas las batallas">
+              <ion-select-option value="">Todas las Batallas</ion-select-option>
+              <ion-select-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+        <ion-col size="6">
+          <ion-item lines="none" class="viking-filter-item">
+            <ion-label position="stacked" class="viking-label-filter">Filtrar Furia</ion-label>
+            <ion-select [(ngModel)]="filterPriority" (ionChange)="filterCategory = ''; loadTasks()" placeholder="Toda la furia">
+              <ion-select-option value="">Toda la Furia</ion-select-option>
+              <ion-select-option value="baja">Brisa Tranquila</ion-select-option>
+              <ion-select-option value="media">Hacha Afilada (Media)</ion-select-option>
+              <ion-select-option value="alta">Ira de Odín (Alta)</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Lista de Tareas (Misiones) -->
+    <ion-list *ngIf="tasks.length > 0" class="viking-list">
+      <ion-item-sliding *ngFor="let p of tasks">
+        <ion-item [class.task-completed]="p.status === 'completada'" (click)="toggleTaskStatus(p)" class="viking-task-item">
+          <ion-icon 
+            slot="start" 
+            [name]="p.status === 'completada' ? 'shield-checkmark-outline' : 'warning-outline'" 
+            [color]="p.status === 'completada' ? 'success' : 'warning'"
+          ></ion-icon>
+          <ion-label>
+            <h2 class="viking-task-title">{{ p.title }}</h2>
+            <!-- Clase ion-margin-top eliminada, ahora usaremos solo la clase SCSS 'viking-task-description' -->
+            <p *ngIf="p.description" class="viking-task-description">{{ p.description }}</p>
+            <div class="task-metadata">
+              <!-- Categoría/Tipo de Batalla -->
+              <ion-badge color="secondary" class="viking-badge-category">{{ p.category }}</ion-badge>
+              <!-- Prioridad/Furia del Norte -->
+              <ion-badge [color]="p.priority === 'alta' ? 'danger' : p.priority === 'media' ? 'warning' : 'tertiary'" class="viking-badge-priority">
+                {{ p.priority === 'alta' ? '¡Ira!' : p.priority === 'media' ? '¡Alerta!' : 'Calma' }}
+              </ion-badge>
+              <!-- Estado -->
+              <ion-badge [color]="p.status === 'completada' ? 'success' : 'medium'" class="viking-badge-status">
+                {{ p.status === 'completada' ? '¡Victoria!' : 'Pendiente' }}
+              </ion-badge>
+            </div>
+          </ion-label>
+        </ion-item>
+        
+        <!-- Botones de Deslizar -->
+        <ion-item-options side="end">
+          <ion-item-option [color]="p.status === 'pendiente' ? 'success' : 'medium'" (click)="toggleTaskStatus(p)">
+            <ion-icon slot="icon-only" [name]="p.status === 'pendiente' ? 'shield-checkmark-outline' : 'refresh-circle-outline'"></ion-icon>
+          </ion-item-option>
+          
+          <ion-item-option color="warning" 
+            (click)="editTask(p)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-item-option>
+          
+          <ion-item-option color="danger" 
+            (click)="deleteTask(p.id)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+    
+    <!-- Mensaje si no hay tareas -->
+    <div class="empty-state viking-empty" *ngIf="tasks.length === 0">
+      <ion-icon name="skull-outline" class="viking-empty-icon"></ion-icon>
+      <p>No hay misiones. ¡La aldea está en paz!</p>
+    </div>
+
+  </div>
 </ion-content>
+
+<!-- Créditos y Logo AIEP (Requisito) -->
+<ion-footer class="viking-footer">
+  <ion-toolbar color="dark">
+    <ion-text color="light" class="ion-text-center ion-padding-vertical" style="display: flex; flex-direction: column; align-items: center;">
+      <p style="font-size: 0.8em; margin: 0;">Taller de App Móviles | [Ignacio Zdiv]</p>
+      <p style="font-size: 0.8em; margin: 0;">AIEP | Forjado en el Vendaval del Sur</p>
+    </ion-text>
+  </ion-toolbar>
+</ion-footer>

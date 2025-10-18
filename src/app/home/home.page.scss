@@ -1,27 +1,247 @@
+/* =======================================================
+   ESTILO VIKINGO: ASALTO A ASGARD
+   Colores: Hierro, Madera Oscura, Bronce, Sangre.
+   ======================================================= */
+
+/* 1. Definición de colores principales (para referencia rápida) */
+$color-hierro: #222222;
+$color-madera-oscura: #3a332c;
+$color-bronce: #b8860b;
+$color-pergamino: #e0d8c0;
+$color-sangre: #8b0000;
+
+/* ------------------------------------------------------- */
+
+/* *** AJUSTE: MÁXIMO ANCHO Y CENTRADO (Solución al "Expandido") *** */
 #container {
-  text-align: center;
-
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+    max-width: 800px; /* Limita el ancho máximo en pantallas grandes */
+    margin: 0 auto;   /* Centra el contenido */
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+/* 2. Fondo de la Aplicación (Efecto Parallax y Textura Oscura) */
+ion-content {
+    /* Fondo: Imagen de textura con nuevo placeholder "JÖTUNHEIMR" */
+    --background: url('https://placehold.co/1000x1000/1e1e1e/4b3a2a?text=JÖTUNHEIMR') repeat fixed;
+    background-color: $color-hierro;
+    background-size: cover;
 }
 
-#container p {
-  font-size: 16px;
-  line-height: 22px;
+/* 3. Encabezado (Hierro y Metal Envejecido) */
+ion-header, ion-toolbar {
+    --background: $color-hierro; 
+    --color: $color-pergamino;
+    border-bottom: 2px solid $color-bronce; /* Separador metálico */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.7);
 
-  color: #8c8c8c;
-
-  margin: 0;
+    .viking-title {
+        font-family: 'Times New Roman', Times, serif; 
+        font-weight: 900;
+        letter-spacing: 2px; /* Más espaciado para un look de runa */
+        text-shadow: 0 0 5px $color-bronce;
+        
+        .viking-icon {
+            color: $color-bronce; 
+            margin-right: 5px;
+        }
+    }
 }
 
-#container a {
-  text-decoration: none;
+/* 4. Tarjetas y Formularios (Simulando un pergamino o tabla tallada) */
+.viking-card {
+    --background: #5c4e3c; /* Madera clara/Pergamino */
+    color: $color-pergamino;
+    border: 5px ridge $color-bronce; /* Borde con efecto de relieve (ridge) */
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7); /* Sombra pesada */
+    
+    .viking-card-title {
+        color: $color-bronce; 
+        font-size: 1.6em;
+        font-weight: 700;
+        text-shadow: 1px 1px 2px $color-hierro;
+    }
+    
+    .viking-subtitle {
+        color: #a09780;
+    }
+}
+
+/* 5. Estilo de Inputs (Bloques de Metal para Escritura) */
+.viking-input-item {
+    --background: #444444; /* Gris oscuro/Metal */
+    --color: $color-pergamino; 
+    --border-color: $color-bronce; 
+    border-radius: 6px;
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
+    
+    .viking-label {
+        color: $color-bronce;
+        font-weight: bold;
+        /* *** AJUSTE: Separación del label respecto al input *** */
+        margin-bottom: 4px; 
+    }
+    
+    /* Reducir el relleno interno de los inputs y textareas para un look más compacto */
+    ion-input, ion-textarea, ion-select {
+        --padding-top: 8px; 
+        --padding-bottom: 8px;
+    }
+}
+
+/* 6. Botones de Misión (Forjados) */
+.viking-button {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 900;
+    margin-top: 15px;
+    border-radius: 4px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.6);
+    
+    &.ion-color-success {
+        --background: #1e4b33; /* Éxito: Verde Bosque Oscuro */
+        --background-activated: #2a6644;
+        --color: $color-pergamino;
+    }
+    
+    &.ion-color-warning {
+        --background: #c2582f; /* Edición: Bronce Rojizo */
+        --background-activated: #d66b3f;
+        --color: $color-hierro;
+    }
+}
+
+.viking-button-clear {
+    --color: #a09780 !important;
+}
+
+/* 7. Divisores (Piedra Rúnica) */
+.viking-divider {
+    --background: $color-hierro;
+    --color: $color-pergamino;
+    border: 3px double $color-bronce; /* Doble borde dramático */
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+/* 8. Filtros (Detalles de las Runas) */
+.viking-filter-item {
+    --background: transparent;
+    border: 1px solid $color-madera-oscura;
+    border-radius: 4px;
+    
+    .viking-label-filter {
+        color: $color-pergamino;
+        font-weight: bold;
+    }
+    ion-select {
+        --placeholder-color: #a09780;
+        color: $color-bronce;
+    }
+}
+
+/* 9. Lista de Tareas (Misiones Grabadas) */
+.viking-list {
+    ion-item-sliding {
+        margin-bottom: 10px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+}
+
+.viking-task-item {
+    --background: #2a2a2a; /* Fondo oscuro para la tarea */
+    --color: $color-pergamino;
+    
+    /* Asegura que el ítem de deslizar cubra todo el ancho */
+    &.item-inner {
+        padding-right: 0 !important;
+    }
+
+    h2.viking-task-title {
+        color: $color-pergamino;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+    
+    p.viking-task-description {
+        /* AJUSTE CLAVE AQUÍ: Separación dramática */
+        margin-top: 8px;   /* Mayor separación del título */
+        margin-bottom: 12px; /* Mayor separación de los badges de metadatos */
+        color: #a09780;
+        font-size: 0.95em;
+        line-height: 1.3;
+    }
+
+    &.task-completed {
+        /* Tarea completada: un color de éxito más profundo */
+        --background: #153020; 
+        ion-label {
+            opacity: 0.75;
+            text-decoration: line-through;
+        }
+    }
+}
+
+.task-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px; /* Más separación entre badges */
+    
+    ion-badge {
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 6px 10px; /* Badges más grandes */
+        border-radius: 5px;
+        box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+        
+        &.ion-color-secondary {
+            --background: $color-madera-oscura; 
+            --color: $color-pergamino;
+        }
+        
+        &.ion-color-tertiary {
+            --background: $color-bronce; 
+            --color: $color-hierro;
+        }
+        
+        &.ion-color-warning {
+            --background: #c2582f; /* Media: Rojo Óxido */
+            --color: $color-hierro;
+        }
+        
+        &.ion-color-danger {
+            --background: $color-sangre; /* Alta: Rojo Sangre */
+            --color: $color-pergamino;
+        }
+    }
+}
+
+
+/* 10. Estado Vacío (Tumba o Barco Vacío) */
+.viking-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #a09780;
+    
+    .viking-empty-icon {
+        font-size: 5em;
+        margin-bottom: 15px;
+        color: $color-bronce;
+        text-shadow: 0 0 5px $color-hierro;
+    }
+    p {
+        font-style: italic;
+        font-size: 1.2em;
+        color: $color-pergamino;
+    }
+}
+
+/* 11. Footer */
+.viking-footer {
+    ion-toolbar {
+        --background: #151515;
+        --border-color: $color-madera-oscura;
+        border-top: 3px double $color-bronce;
+    }
 }
